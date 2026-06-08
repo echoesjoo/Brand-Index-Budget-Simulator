@@ -120,13 +120,66 @@ tfoot td{padding:9px 13px;font-weight:700;color:var(--blue);border-top:2px solid
 .exp-btn.sec:hover{background:var(--blue-pale)}
 .footer{background:var(--blue-dark);color:rgba(255,255,255,.35);font-size:10px;text-align:center;padding:9px;flex-shrink:0;letter-spacing:.3px}
 
+
+/* ── BEI Global card ───────────────────────────────────── */
+.bei-global{
+  display:flex;align-items:center;gap:20px;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-mid) 100%);
+  border-radius:10px;padding:18px 24px;margin-bottom:24px;
+  flex-wrap:wrap;box-shadow:0 2px 12px rgba(0,83,134,.18);
+}
+.bei-main{display:flex;flex-direction:column;gap:3px}
+.bei-label{
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:rgba(255,255,255,.65);
+}
+.bei-score-row{display:flex;align-items:baseline;gap:8px}
+.bei-score{font-size:36px;font-weight:700;color:#fff;line-height:1}
+.bei-unit{font-size:14px;font-weight:400;color:rgba(255,255,255,.6)}
+.bei-ref{
+  font-size:12px;color:rgba(255,255,255,.55);
+  background:rgba(255,255,255,.12);
+  padding:2px 8px;border-radius:10px;
+}
+.bei-sep{width:1px;height:44px;background:rgba(255,255,255,.2);flex-shrink:0}
+.bei-delta-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bei-delta-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:rgba(255,255,255,.5)}
+.bei-delta{
+  font-size:15px;font-weight:700;padding:5px 12px;border-radius:8px;
+  background:rgba(255,255,255,.15);color:#fff;
+}
+/* ── Dimension score row ────────────────────────────────── */
+.dim-row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--blue-pale);
+  border:1px solid rgba(0,112,173,.15);
+  border-radius:6px;padding:9px 14px;margin-bottom:10px;
+}
+.dim-lbl{
+  font-size:11px;font-weight:700;color:var(--blue-dark);
+  text-transform:uppercase;letter-spacing:.5px;flex:1;
+}
+.dim-val{font-size:18px;font-weight:700;color:var(--blue)}
+.dim-unit{font-size:10px;font-weight:400;color:var(--g600);margin-left:1px}
+.dim-ref{
+  font-size:11px;color:var(--g600);
+  background:var(--g200);padding:2px 7px;border-radius:8px;
+}
+.dim-d{
+  font-size:11px;font-weight:700;padding:3px 8px;
+  border-radius:8px;min-width:52px;text-align:center;
+}
+.dim-d.pos{background:#FEF3C7;color:var(--amber)}
+.dim-d.neg{background:#D1FAE5;color:var(--green)}
+.dim-d.zero{background:var(--g100);color:var(--g400);font-weight:400}
+
 </style>
 </head>
 <body>
 <div id="app">
 <aside class="sb">
   <div class="sb-head"><div class="sb-logo"><div class="logo-box">3DS</div><div><div class="sb-t1">SPARK Communication</div><div class="sb-t2">Budget Simulator</div></div></div></div>
-  <div class="sb-sec"><div class="sb-lbl">Année de référence</div><div class="yr-tabs"><button class="yr-tab" data-year="2023" onclick="setYear('2023')">2023</button><button class="yr-tab" data-year="2024" onclick="setYear('2024')">2024</button><button class="yr-tab active" data-year="2025" onclick="setYear('2025')">2025</button></div></div>
+  <div class="sb-sec"><div class="sb-lbl">Année de référence</div><div class="yr-tabs"><button class="yr-tab" data-year="2023" onclick="setYear('2023')">2023</button><button class="yr-tab" data-year="2024" onclick="setYear('2024')">2024</button><button class="yr-tab active" data-year="2025" onclick="setYear('2025')">2025</button><button class="yr-tab" data-year="2026" onclick="setYear('2026')">2026</button></div></div>
   <div class="sb-sec"><div class="sb-lbl">Répartition budgétaire (M€)</div><button class="reset-btn" style="margin:8px 0 0;width:100%" onclick="resetBudgets()">↺ Réinitialiser</button></div>
   <div class="sb-inputs" id="sb-inputs"></div>
 </aside>
@@ -134,6 +187,7 @@ tfoot td{padding:9px 13px;font-weight:700;color:var(--blue);border-top:2px solid
   <div class="topbar"><div><span class="tb-title">Simulateur Budget Communication</span><span class="tb-badge" id="tb-year">2025</span></div><div class="tb-right">Brand Equity Index &middot; V3</div></div>
   <div class="sum-bar"><div class="sum-card"><div class="sum-lbl">Budget référence</div><div class="sum-val" id="s-ref">—</div></div><div class="sum-card hi"><div class="sum-lbl">Budget simulé</div><div class="sum-val" id="s-sim">—</div><div class="sum-d" id="s-pct"></div></div><div class="sum-card"><div class="sum-lbl">Variation</div><div class="sum-val" id="s-var">—</div></div><div class="sum-card"><div class="sum-lbl">Postes modifiés</div><div class="sum-val" id="s-mod">0</div></div></div>
   <div class="content">
+    <div id="bei-global"></div>
     <div id="kpi-secs"></div>
     <h2>&#128182; Détail budget</h2>
     <div class="tbl-wrap"><table><thead><tr><th>Poste</th><th>Référence (M€)</th><th>Simulé (M€)</th><th>Variation (M€)</th><th>Variation (%)</th></tr></thead><tbody id="btbody"></tbody><tfoot id="btfoot"></tfoot></table></div>
@@ -143,11 +197,19 @@ tfoot td{padding:9px 13px;font-weight:700;color:var(--blue);border-top:2px solid
 </div>
 </div>
 <script>
-const KD={"2023": {"DS Mentions": 38.3, "DS Reputation": 45.1, "Press coverage clippings": 1049, "Social media engagements": 188207, "Social media impressions": 83807873, "SEO impressions": 133468193, "SEO clicks": 3544426, "Events attendees": 10539, "New contacts from events": 6857, "LLMs brand index score": null, "Employer branding score": null}, "2024": {"DS Mentions": 40.2, "DS Reputation": 48.0, "Press coverage clippings": 1231, "Social media engagements": 270741, "Social media impressions": 91829283, "SEO impressions": 193409315, "SEO clicks": 3999087, "Events attendees": 17901, "New contacts from events": 11661, "LLMs brand index score": null, "Employer branding score": null}, "2025": {"DS Mentions": 39.2, "DS Reputation": 46.5, "Press coverage clippings": 1129, "Social media engagements": 94682, "Social media impressions": 9164068, "SEO impressions": 271926195, "SEO clicks": 3696749, "Events attendees": 19520, "New contacts from events": 9754, "LLMs brand index score": 69.0, "Employer branding score": 84.0}};
-const BD={"2023": {"Internal Events": 2.346667, "Internal Other": 1.495106, "Internal Content": 0.809788, "External Events": 3.225145, "External Web": 0.529387, "External PR": 2.728931, "External Paid Media": 2.320111, "External Other": 1.317966, "External Content": 3.661553, "3DEXP Events": 9.446124, "3DEXP Content": 0.906399, "3DEXP Paid": 0.308167}, "2024": {"Internal Events": 2.271591, "Internal Other": 0.785458, "Internal Content": 0.734367, "External Events": 3.441494, "External Web": 0.783518, "External PR": 1.77888, "External Paid Media": 1.878589, "External Other": 1.34251, "External Content": 3.297528, "3DEXP Events": 11.36968, "3DEXP Content": 0.146523, "3DEXP Paid": 0.262318}, "2025": {"Internal Events": 2.205818, "Internal Other": 0.507485, "Internal Content": 0.473979, "External Events": 3.828888, "External Web": 0.932825, "External PR": 2.480099, "External Paid Media": 1.363789, "External Other": 1.531374, "External Content": 4.485669, "3DEXP Events": 7.971283, "3DEXP Content": 2.249869, "3DEXP Paid": 0.265071}};
-const CF={"DS Mentions": {"Internal Events": 0.05, "Internal Other": 0.05, "Internal Content": 0.05, "External Events": 0.1, "External Web": 0.1, "External PR": 0.1, "External Paid Media": 0.2, "External Other": 0.05, "External Content": 0.1, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.1}, "DS Reputation": {"Internal Events": 0.05, "Internal Other": 0.05, "Internal Content": 0.05, "External Events": 0.15, "External Web": 0.05, "External PR": 0.15, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.2, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Press coverage clippings": {"External Events": 0.15, "External Web": 0.05, "External PR": 0.35, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.15, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Social media engagements": {"Internal Events": 0.05, "Internal Other": 0.05, "Internal Content": 0.05, "External Events": 0.1, "External Web": 0.05, "External PR": 0.05, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.35, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Social media impressions": {"Internal Events": 0.05, "Internal Other": 0.05, "External Events": 0.2, "External Web": 0.05, "External PR": 0.05, "External Paid Media": 0.15, "External Other": 0.05, "External Content": 0.25, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "SEO impressions": {"External Events": 0.05, "External Web": 0.4, "External PR": 0.1, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.15, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "SEO clicks": {"External Events": 0.05, "External Web": 0.4, "External PR": 0.1, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.15, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Events attendees": {"Internal Other": 0.05, "External Events": 0.4, "External Web": 0.1, "External PR": 0.05, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.05, "3DEXP Events": 0.1, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "New contacts from events": {"External Events": 0.45, "External Web": 0.1, "External PR": 0.05, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.1, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "LLMs brand index score": {}, "Employer branding score": {}};
+const KD={"2023": {"DS Mentions": 38.3, "DS Reputation": 45.1, "Press coverage clippings": 1049, "Social media engagements": 188207, "Social media impressions": 83807873, "SEO impressions": 133468193, "SEO clicks": 3544426, "Events attendees": 10539, "New contacts from events": 6857, "LLMs brand index score": 69.0, "Employer branding score": 84.0}, "2024": {"DS Mentions": 40.2, "DS Reputation": 48.0, "Press coverage clippings": 1231, "Social media engagements": 270741, "Social media impressions": 91829283, "SEO impressions": 193409315, "SEO clicks": 3999087, "Events attendees": 17901, "New contacts from events": 11661, "LLMs brand index score": 69.0, "Employer branding score": 84.0}, "2025": {"DS Mentions": 39.2, "DS Reputation": 46.5, "Press coverage clippings": 1129, "Social media engagements": 94682, "Social media impressions": 9164068, "SEO impressions": 271926195, "SEO clicks": 3696749, "Events attendees": 19520, "New contacts from events": 9754, "LLMs brand index score": 69.0, "Employer branding score": 84.0}, "2026": {"DS Mentions": 39.2, "DS Reputation": 46.5, "Press coverage clippings": 1129, "Social media engagements": 94682, "Social media impressions": 9164068, "SEO impressions": 271926195, "SEO clicks": 3696749, "Events attendees": 19520, "New contacts from events": 9754, "LLMs brand index score": 68.0, "Employer branding score": 95.0}};
+const BD={"2023": {"Internal Events": 2.346667, "Internal Other": 1.495106, "Internal Content": 0.809788, "External Events": 3.225145, "External Web": 0.529387, "External PR": 2.728931, "External Paid Media": 2.320111, "External Other": 1.317966, "External Content": 3.661553, "3DEXP Events": 9.446124, "3DEXP Content": 0.906399, "3DEXP Paid": 0.308167}, "2024": {"Internal Events": 2.271591, "Internal Other": 0.785458, "Internal Content": 0.734367, "External Events": 3.441494, "External Web": 0.783518, "External PR": 1.77888, "External Paid Media": 1.878589, "External Other": 1.34251, "External Content": 3.297528, "3DEXP Events": 11.36968, "3DEXP Content": 0.146523, "3DEXP Paid": 0.262318}, "2025": {"Internal Events": 2.205818, "Internal Other": 0.507485, "Internal Content": 0.473979, "External Events": 3.828888, "External Web": 0.932825, "External PR": 2.480099, "External Paid Media": 1.363789, "External Other": 1.531374, "External Content": 4.485669, "3DEXP Events": 7.971283, "3DEXP Content": 2.249869, "3DEXP Paid": 0.265071}, "2026": {"Internal Events": 2.205818, "Internal Other": 0.507485, "Internal Content": 0.473979, "External Events": 3.828888, "External Web": 0.932825, "External PR": 2.480099, "External Paid Media": 1.363789, "External Other": 1.531374, "External Content": 4.485669, "3DEXP Events": 7.971283, "3DEXP Content": 2.249869, "3DEXP Paid": 0.265071}};
+const CF={"DS Mentions": {"Internal Events": 0.05, "Internal Other": 0.05, "Internal Content": 0.05, "External Events": 0.1, "External Web": 0.1, "External PR": 0.1, "External Paid Media": 0.2, "External Other": 0.05, "External Content": 0.1, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.1}, "DS Reputation": {"Internal Events": 0.05, "Internal Other": 0.05, "Internal Content": 0.05, "External Events": 0.15, "External Web": 0.05, "External PR": 0.15, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.2, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Press coverage clippings": {"External Events": 0.15, "External Web": 0.05, "External PR": 0.35, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.15, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Social media engagements": {"Internal Events": 0.05, "Internal Other": 0.05, "Internal Content": 0.05, "External Events": 0.1, "External Web": 0.05, "External PR": 0.05, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.35, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Social media impressions": {"Internal Events": 0.05, "Internal Other": 0.05, "External Events": 0.2, "External Web": 0.05, "External PR": 0.05, "External Paid Media": 0.15, "External Other": 0.05, "External Content": 0.25, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "SEO impressions": {"External Events": 0.05, "External Web": 0.4, "External PR": 0.1, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.15, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "SEO clicks": {"External Events": 0.05, "External Web": 0.4, "External PR": 0.1, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.15, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "Events attendees": {"Internal Other": 0.05, "External Events": 0.4, "External Web": 0.1, "External PR": 0.05, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.05, "3DEXP Events": 0.1, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "New contacts from events": {"External Events": 0.45, "External Web": 0.1, "External PR": 0.05, "External Paid Media": 0.1, "External Other": 0.05, "External Content": 0.1, "3DEXP Events": 0.05, "3DEXP Content": 0.05, "3DEXP Paid": 0.05}, "LLMs brand index score": {"External Content": 0.4, "External PR": 0.2, "External Web": 0.15, "3DEXP Content": 0.1, "External Events": 0.05, "External Paid Media": 0.05, "Internal Content": 0.05}, "Employer branding score": {"Internal Content": 0.35, "Internal Events": 0.25, "Internal Other": 0.2, "External Content": 0.1, "3DEXP Content": 0.05, "External Events": 0.05}};
 
-const NON_SIM=new Set(["LLMs brand index score","Employer branding score"]);
+const NON_SIM=new Set([]);
+
+const DIM_SCORES={
+  "2023":{awareness:null,media:null,social:null,seo:null,events:null,llm:null,employer:null,global:null},
+  "2024":{awareness:null,media:null,social:null,seo:null,events:null,llm:null,employer:null,global:null},
+  "2025":{awareness:76.0,media:70.7,social:84.0,seo:54.0,events:75.0,llm:69.0,employer:84.0,global:74.5},
+  "2026":{awareness:68.2,media:42.9,social:100.0,seo:25.0,events:33.0,llm:68.0,employer:95.0,global:65.1},
+};
+
 const SECTIONS=[
   {key:"awareness",ico:"📢",nm:"Reputation & Mentions",wt:25,kpis:["DS Mentions","DS Reputation"]},
   {key:"media",ico:"📰",nm:"Media SOV (earned)",wt:25,kpis:["Press coverage clippings"]},
@@ -190,10 +252,31 @@ function simulate(){
   for(const k of Object.keys(KD[year]||KD["2025"])){
     if(NON_SIM.has(k)){r[k]=KD[year]?.[k]??null;continue;}
     const coefs=CF[k]||{};let bt=0,st=0;
-    for(const[p,c] of Object.entries(coefs)){bt+=(ref[p]||0)*1e6*c;st+=(sb[p]||0)*1e6*c;}
+    for(const[p,cv] of Object.entries(coefs)){bt+=(ref[p]||0)*1e6*cv;st+=(sb[p]||0)*1e6*cv;}
     const rat=bt>0?st/bt:0,real=KD[year]?.[k];
     r[k]=(real!==null&&real!==undefined)?real*rat:null;
   }
+  // Compute dimension scores
+  const ds=DIM_SCORES[year]||{};
+  for(const sec of SECTIONS){
+    const known=ds[sec.key];
+    let ratSum=0,ratCount=0;
+    for(const kpi of sec.kpis){
+      const real=KD[year]?.[kpi],simV=r[kpi];
+      if(real&&simV&&real>0){ratSum+=simV/real;ratCount++;}
+    }
+    const avgRat=ratCount>0?ratSum/ratCount:1;
+    if(known!==null&&known!==undefined){
+      r["_dim_"+sec.key]=Math.min(100,known*avgRat);
+    } else {
+      const ref2025=DIM_SCORES["2025"][sec.key];
+      r["_dim_"+sec.key]=ref2025!=null?Math.min(100,ref2025*avgRat):null;
+    }
+  }
+  // Global BEI score
+  let globalSim=0;
+  for(const sec of SECTIONS) globalSim+=(r["_dim_"+sec.key]||0)*(sec.wt/100);
+  r["_global"]=Math.min(100,globalSim);
   return r;
 }
 function renderSB(){
@@ -218,22 +301,65 @@ function renderSum(){
 }
 function renderKPIs(){
   const sim=simulate();
-  let h='<div class="kpi-thead"><div>KPI</div><div>R\u00e9el '+year+'</div><div>Simulation</div><div>Variation</div></div>';
-  for(const sec of SECTIONS){
-    h+='<div class="sec-hd"><div class="sec-left"><span class="sec-ico">'+sec.ico+'</span><span class="sec-nm">'+sec.nm+'</span><button class="sec-info-btn" onclick="showSecInfo(\''+sec.key+'\')">i</button></div><span class="sec-wt">'+sec.wt+'%</span></div>';
-    for(const kpi of sec.kpis){
-      const real=KD[year]?.[kpi],sv=sim[kpi],unit=UNITS[kpi]||"",fix=NON_SIM.has(kpi);
-      const delta=(!fix&&real!==null&&real!==undefined&&sv!==null)?sv-real:null;
-      const dd=fmtD(delta,unit);
-      h+='<div class="kpi-row">'
-       +'<div style="display:flex;align-items:flex-start;gap:7px">'
-       +'<div><div class="kpi-nm">'+kpi+'</div><div class="kpi-ut">'+unit+'</div></div>'
-       +(fix?'':'<button class="info-btn" onclick="showInfo(\''+kpi.replace(/'/g,"\\'")+'\')" title="Détail des influences budgétaires">i</button>')
-       +'</div>'
-       +'<div><div class="cell-lbl">R\u00e9el</div><div class="cell-v">'+fmt(real,unit)+'</div></div>'
-       +'<div><div class="cell-lbl">Simul\u00e9</div>'+(fix?'<div class="cell-fix">Score fixe</div>':'<div class="cell-sim">'+fmt(sv,unit)+'</div>')+'</div>'
-       +'<div>'+(fix?'<span class="pill na">n/a</span>':'<span class="pill '+dd.c+'">'+dd.t+'</span>')+'</div>'
-       +'</div>';
+  const ds=DIM_SCORES[year]||{};
+  var kg=ds.global,sg=sim["_global"]||0;
+  var gd=kg!=null?sg-kg:null;
+  var gSign=gd!=null?(gd>=0?"+":""):"";
+  var gRef=kg!=null?"<span class=\"bei-ref\">R\u00e9f.\u00a0"+kg.toFixed(1)+"</span>":"";
+  var gDelta=gd!=null
+    ?"<div class=\"bei-sep\"></div><div class=\"bei-delta-wrap\">"
+      +"<div class=\"bei-delta-lbl\">Simulation</div>"
+      +"<div class=\"bei-delta\">"+gSign+gd.toFixed(1)+"\u202fpt</div>"
+      +"</div>"
+    :"";
+  document.getElementById("bei-global").innerHTML=
+    "<div class=\"bei-global\">"
+    +"<div class=\"bei-main\">"
+    +"<div class=\"bei-label\">Score global Brand Equity Index</div>"
+    +"<div class=\"bei-score-row\">"
+    +"<span class=\"bei-score\">"+sg.toFixed(1)+"</span>"
+    +"<span class=\"bei-unit\">/100</span>"
+    +gRef+"</div></div>"
+    +gDelta+"</div>";
+
+  var h="<div class=\"kpi-thead\"><div>KPI</div><div>R\u00e9el "+year+"</div><div>Simulation</div><div>Variation</div></div>";
+  for(var si=0;si<SECTIONS.length;si++){
+    var sec=SECTIONS[si];
+    var kd=ds[sec.key],sd=sim["_dim_"+sec.key];
+    var dh="";
+    if(sd!=null){
+      var ddim=kd!=null?fmtD(sd-kd,"score /100"):{c:"zero",t:"\u2014"};
+      var dRef=kd!=null?"<span class=\"dim-ref\">R\u00e9f.\u00a0"+kd.toFixed(1)+"</span>":"";
+      var dPill=kd!=null?"<span class=\"dim-d "+ddim.c+"\">"+ddim.t+"</span>":"";
+      dh="<div class=\"dim-row\">"
+        +"<span class=\"dim-lbl\">Score</span>"
+        +"<span class=\"dim-val\">"+sd.toFixed(1)+"<span class=\"dim-unit\">/100</span></span>"
+        +dRef+dPill+"</div>";
+    }
+    h+="<div class=\"sec-hd\">"
+      +"<div class=\"sec-left\">"
+      +"<span class=\"sec-ico\">"+sec.ico+"</span>"
+      +"<span class=\"sec-nm\">"+sec.nm+"</span>"
+      +"<button class=\"sec-info-btn\" data-key=\""+sec.key+"\" onclick=\"showSecInfo(this.dataset.key)\">i</button>"
+      +"</div>"
+      +"<span class=\"sec-wt\">"+sec.wt+"%</span>"
+      +"</div>"
+      +dh;
+    for(var ki=0;ki<sec.kpis.length;ki++){
+      var kpi=sec.kpis[ki];
+      var real=KD[year]?.[kpi],sv=sim[kpi],unit=UNITS[kpi]||"",fix=NON_SIM.has(kpi);
+      var delta=(!fix&&real!=null&&sv!=null)?sv-real:null;
+      var dd=fmtD(delta,unit);
+      var infoBtn=fix?"":"<button class=\"info-btn\" data-kpi=\""+kpi.replace(/"/g,"&quot;")+"\" onclick=\"showInfo(this.dataset.kpi)\">i</button>";
+      h+="<div class=\"kpi-row\">"
+       +"<div style=\"display:flex;align-items:flex-start;gap:7px\">"
+       +"<div><div class=\"kpi-nm\">"+kpi+"</div><div class=\"kpi-ut\">"+unit+"</div></div>"
+       +infoBtn
+       +"</div>"
+       +"<div><div class=\"cell-lbl\">R\u00e9el</div><div class=\"cell-v\">"+fmt(real,unit)+"</div></div>"
+       +"<div><div class=\"cell-lbl\">Simul\u00e9</div>"+(fix?"<div class=\"cell-fix\">Score fixe</div>":"<div class=\"cell-sim\">"+fmt(sv,unit)+"</div>")+"</div>"
+       +"<div>"+(fix?"<span class=\"pill na\">n/a</span>":"<span class=\"pill "+dd.c+"\">"+dd.t+"</span>")+"</div>"
+       +"</div>";
     }
   }
   document.getElementById("kpi-secs").innerHTML=h;
@@ -293,8 +419,8 @@ const SEC_INFO={
   social:'<div class="modal-title">Social Media (owned)</div><div class="modal-sub">Pondération 25 % | Équipe : Digital / Social</div><div class="modal-block"><div class="modal-block-title">3 composantes</div><p class="modal-formula"><strong>Reach (30 pts)</strong> — capacité de diffusion. Réf. : 18 M impressions/trimestre (CAC 40 B2B tech).</p><p class="modal-formula"><strong>Résonance unitaire (35 pts)</strong> — engagement / followers / post. Grille calibrée pour 1,5 M–3 M followers (Rival IQ 2024).</p><p class="modal-formula"><strong>Efficacité du reach (35 pts)</strong> — engagement / reach total. Pénalise le reach payé sans engagement réel.</p></div>',
   seo:'<div class="modal-title">Search Presence</div><div class="modal-sub">Pondération 10 % | Équipe : Digital / SEO</div><div class="modal-block"><div class="modal-block-title">2 composantes</div><p class="modal-formula"><strong>Brandé (40 pts)</strong> — trafic estimé sur requêtes marque vs Q1 N-1 (Semrush, 198 variantes).</p><p class="modal-formula"><strong>Thématique (60 pts)</strong> — visibilité sur 49 mots-clés (Virtual Twin, AI for Industry, Sustainability). Top 10 uniquement. Score = présence + victoire (poids égaux).</p><p class="modal-note">Le CTR hors top 10 est quasi nul — seules les positions visibles sont comptabilisées.</p></div>',
   events:'<div class="modal-title">Events &amp; Direct Relations</div><div class="modal-sub">Pondération 5 % | Équipe : Events / Corporate</div><div class="modal-block"><div class="modal-block-title">Calcul du score</div><p class="modal-formula"><strong>Événements propriétaires (50 %)</strong> et <strong>non-propriétaires (50 %)</strong> — indicateur unique : taux de nouveaux contacts absents de la base DS au moment de l&#39;événement.</p><p class="modal-note">Seuil de référence : 50 % nouveaux contacts. Score exceptionnel (100/100) au-delà de 80 %. Le ratio prime sur le volume absolu d&#39;attendees.</p></div>',
-  llm:'<div class="modal-title">LLMs Presence</div><div class="modal-sub">Pondération 5 % | Équipe : Digital / Brand</div><div class="modal-block"><div class="modal-block-title">2 composantes également pondérées</div><p class="modal-formula"><strong>Présence thématique (50 pts)</strong> — rang relatif vs concurrents sur requêtes thématiques (AI in Industry, Virtual Worlds). Outil : PEEC AI snapshot (ChatGPT, Gemini, Claude).</p><p class="modal-formula"><strong>Tonalité marque (50 pts)</strong> — score de sentiment sur requêtes marque. Calcul absolu : (sentiment moyen / 100) × 50.</p><p class="modal-note">Score fixe dans le simulateur — non simulable par budget actuellement.</p></div>',
-  employer:'<div class="modal-title">Employer Branding</div><div class="modal-sub">Pondération 5 % | Équipe : RH / Com. Internes</div><div class="modal-block"><div class="modal-block-title">2 dimensions à poids égal (50 pts chacune)</div><p class="modal-formula"><strong>Attractivité externe (50 pts)</strong> — Glassdoor score (cible 5,0/5) + trafic Carrières (cible 150 000 visiteurs).</p><p class="modal-formula"><strong>Engagement ambassadeurs (50 pts)</strong> — 3DSpeak engagement (cible 40 000) + ambassadeurs actifs (cible 700, soit ~3 % des effectifs).</p><p class="modal-note">Score fixe dans le simulateur — non simulable par budget actuellement.</p></div>',
+  llm:'<div class="modal-title">LLMs Presence</div><div class="modal-sub">Pondération 5 % | Équipe : Digital / Brand</div><div class="modal-block"><div class="modal-block-title">2 composantes également pondérées</div><p class="modal-formula"><strong>Présence thématique (50 pts)</strong> — rang relatif vs concurrents sur requêtes thématiques (AI in Industry, Virtual Worlds). Outil : PEEC AI snapshot (ChatGPT, Gemini, Claude).</p><p class="modal-formula"><strong>Tonalité marque (50 pts)</strong> — score de sentiment sur requêtes marque. Calcul absolu : (sentiment moyen / 100) × 50.</p><p class="modal-note">La présence dans les LLMs est principalement influencée par la qualité du contenu publié (GEO), les relations presse et le SEO thématique.</p></div>',
+  employer:'<div class="modal-title">Employer Branding</div><div class="modal-sub">Pondération 5 % | Équipe : RH / Com. Internes</div><div class="modal-block"><div class="modal-block-title">2 dimensions à poids égal (50 pts chacune)</div><p class="modal-formula"><strong>Attractivité externe (50 pts)</strong> — Glassdoor score (cible 5,0/5) + trafic Carrières (cible 150 000 visiteurs).</p><p class="modal-formula"><strong>Engagement ambassadeurs (50 pts)</strong> — 3DSpeak engagement (cible 40 000) + ambassadeurs actifs (cible 700, soit ~3 % des effectifs).</p><p class="modal-note">Les leviers principaux sont les communications internes, les événements internes et le contenu RH.</p></div>',
 }
 function showSecInfo(key){
   showModal(SEC_INFO[key]||'<div class="modal-title">Information non disponible</div>');
